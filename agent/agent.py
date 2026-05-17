@@ -45,7 +45,7 @@ def run_agent(user_goal: str) -> str:
     # The conversation starts with the system instructions and the user's goal
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT},
-        {"role": "user",   "content": user_goal},
+        {"role": "user", "content": user_goal},
     ]
 
     for step in range(1, MAX_STEPS + 1):
@@ -59,7 +59,9 @@ def run_agent(user_goal: str) -> str:
             tool_name = response["tool_call"]["name"]
             tool_input = response["tool_call"]["arguments"]
 
-            print(f"[Step {step}] LLM chose tool: '{tool_name}' with input: '{tool_input}'")
+            print(
+                f"[Step {step}] LLM chose tool: '{tool_name}' with input: '{tool_input}'"
+            )
 
             # Run the tool
             if tool_name in tool_map:
@@ -72,23 +74,29 @@ def run_agent(user_goal: str) -> str:
             # ── OBSERVE ───────────────────────────────────────────────────────
             # Add the tool call and its result to the conversation so the LLM
             # can use this information in the next reasoning step
-            messages.append({
-                "role": "assistant",
-                "content": None,
-                "tool_calls": [{
-                    "id": response["tool_call"]["raw_id"],
-                    "type": "function",
-                    "function": {
-                        "name": tool_name,
-                        "arguments": f'{{"input": "{tool_input}"}}',
-                    },
-                }],
-            })
-            messages.append({
-                "role": "tool",
-                "tool_call_id": response["tool_call"]["raw_id"],
-                "content": observation,
-            })
+            messages.append(
+                {
+                    "role": "assistant",
+                    "content": None,
+                    "tool_calls": [
+                        {
+                            "id": response["tool_call"]["raw_id"],
+                            "type": "function",
+                            "function": {
+                                "name": tool_name,
+                                "arguments": f'{{"input": "{tool_input}"}}',
+                            },
+                        }
+                    ],
+                }
+            )
+            messages.append(
+                {
+                    "role": "tool",
+                    "tool_call_id": response["tool_call"]["raw_id"],
+                    "content": observation,
+                }
+            )
 
         else:
             # The LLM gave a final text answer — we're done!

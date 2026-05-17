@@ -51,8 +51,8 @@ def call_llm(messages: list[dict], tools: list[dict] | None = None) -> dict:
             {
                 "type": "function",
                 "function": {
-                    "name": t["name"],
-                    "description": t["description"],
+                    "name": tool["name"],
+                    "description": tool["description"],
                     "parameters": {
                         "type": "object",
                         "properties": {
@@ -65,14 +65,14 @@ def call_llm(messages: list[dict], tools: list[dict] | None = None) -> dict:
                     },
                 },
             }
-            for t in tools
+            for tool in tools
         ]
 
     response = client.chat.completions.create(
-        model="gpt-4o-mini",         # cheap and fast — good for learning
+        model="gpt-4o-mini",  # cheap and fast — good for learning
         messages=messages,
         tools=openai_tools,
-        tool_choice="auto",          # let the model decide when to use tools
+        tool_choice="auto",  # let the model decide when to use tools
     )
 
     message = response.choices[0].message
